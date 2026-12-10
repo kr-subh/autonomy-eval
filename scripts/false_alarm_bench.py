@@ -115,7 +115,7 @@ def run(directory: Path, random_baselines: int = 0, seed: int = 1) -> dict:
             ordered.append((p.name, None))
     head = ordered[:BASELINE_N]
     unreadable_head = [n for n, s in head if s is None]
-    result = {"directory": str(directory), "baseline": [n for n, _ in head], "skipped": skipped, "modes": {}}
+    result = {"directory": str(directory), "seed": seed, "baseline": [n for n, _ in head], "skipped": skipped, "modes": {}}
     if len(head) < BASELINE_N:
         result["error"] = f"only {len(head)} files, need {BASELINE_N} for the baseline"
         return result
@@ -158,7 +158,8 @@ def summary_text(result: dict) -> str:
             lines.append(f"INCOMPARABLE {s['file']} ({label}): {s['error']}")
     for label, rr in result.get("random_baselines", {}).items():
         if rr["mean"] is not None:
-            lines.append(f"{label} random baselines: trials={rr['trials']} mean flag rate={rr['mean']:.3f} "
+            seed_part = f" seed={result['seed']}" if "seed" in result else ""
+            lines.append(f"{label} random baselines: trials={rr['trials']}{seed_part} mean flag rate={rr['mean']:.3f} "
                          f"90th percentile={rr['p90']:.3f} (overlapping held-out sets: an estimate, not a bound)")
     if result.get("skipped"):
         lines.append(f"NOTE: {len(result['skipped'])} file(s) could not be read and are not counted in held-out")

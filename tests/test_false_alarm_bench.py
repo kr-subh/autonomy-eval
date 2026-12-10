@@ -173,3 +173,17 @@ def test_summary_shows_incomparable_count(tmp_path, monkeypatch):
     r = fab.evaluate(mixed, [("c.BIN", fs("c"))], sim=False)
     result = {"directory": "d", "baseline": [], "skipped": [], "modes": {"sim=False": r}}
     assert "incomparable=1" in fab.summary_text(result)
+
+
+def test_run_and_main_record_random_baseline_seed(tmp_path, monkeypatch, capsys):
+    import json
+
+    for i in range(8):
+        (tmp_path / f"run{i:02d}.BIN").write_bytes(b"x")
+    monkeypatch.setattr(fab, "summarize", lambda p: fs("r", armed=244.0 + JITTER[int(Path(p).stem[3:])]))
+    out = tmp_path / "bench.json"
+    assert fab.main([str(tmp_path), "--random-baselines", "2", "--seed", "42", "--out", str(out)]) == 0
+    saved = json.loads(out.read_text())
+    assert saved["seed"] == 42
+    stdout = capsys.readouterr().out
+    assert "seed=42" in stdout

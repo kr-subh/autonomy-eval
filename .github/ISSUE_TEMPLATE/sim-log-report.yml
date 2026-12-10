@@ -1,11 +1,12 @@
-name: Share a healthy simulated log
+name: Share a healthy flight log
 description: Send logs from healthy SITL or real flights to grow the comparison baseline
+title: "[sim-log] "
 labels: ["sim-log"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping. Attach your `.bin` logs by dragging them into the box below. Logs contain GPS positions, including the home and launch point, so they will be public. In simulation, use the default home point or a made-up one, not a real address. Only share logs you are OK publishing.
+        Thanks for helping. Zip your `.bin` logs (.zip or .gz, max 25MB) and drag the zip into the Logs box below. Logs contain GPS positions, including the home and launch point, so they will be public. Real-flight logs show where you really fly. Logs can also hold parameters and board or vehicle IDs. In simulation, use the default home point or a made-up one, not a real address. Only share logs you are OK publishing.
   - type: dropdown
     id: source
     attributes:
@@ -20,6 +21,13 @@ body:
     attributes:
       label: ArduCopter firmware version
       placeholder: e.g. 4.5.7
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (.zip)
+      description: Drag your zipped .bin logs here.
     validations:
       required: true
   - type: input
@@ -37,5 +45,5 @@ body:
     attributes:
       label: Confirmation
       options:
-        - label: I am OK with these logs being public, including their GPS track and home/launch point.
+        - label: I am OK with these logs being public, including GPS track, home/launch point, parameters and any vehicle identifiers.
           required: true

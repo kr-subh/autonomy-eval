@@ -393,7 +393,7 @@ def log_numbers(runs: list[FlightSummary]) -> pd.DataFrame:
     return pd.DataFrame({r.source: {label(k): r.metrics.get(k) for k in names} for r in runs})
 
 
-def summary_markdown(runs: list[FlightSummary], bins: list, notes: list) -> str:
+def summary_markdown(runs: list[FlightSummary], bins: list, notes: list, sim: bool = False) -> str:
     """Markdown summary: the comparison per vehicle, the fault checks and timing per log, and the notes."""
     lines = ["# Autonomy-eval summary", ""]
     groups: dict[tuple, list[FlightSummary]] = {}
@@ -405,7 +405,7 @@ def summary_markdown(runs: list[FlightSummary], bins: list, notes: list) -> str:
             lines += [f"Needs more than {MIN_BASELINE} logs to compare.", ""]
             continue
         try:
-            results = scan(group)
+            results = scan(group, sim=sim)
         except Incomparable as e:
             lines += [f"Could not compare: {e}", ""]
             continue
@@ -613,7 +613,12 @@ def views_section(bins: list) -> None:
         if st.session_state.get("uploaded_runs"):
             # Built only on request: it reads every uploaded log.
             if st.button("Prepare the summary", key="summary-prep"):
-                st.session_state["summary_text"] = summary_markdown(st.session_state["uploaded_runs"], bins, notes)
+                st.session_state["summary_text"] = summary_markdown(
+                    st.session_state["uploaded_runs"],
+                    bins,
+                    notes,
+                    sim=bool(st.session_state.get("upload-sim", False)),
+                )
             if "summary_text" in st.session_state:
                 st.download_button("Download summary (Markdown)", st.session_state["summary_text"],
                                    file_name="summary.md", mime="text/markdown", key="summary-dl")

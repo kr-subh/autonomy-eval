@@ -1,5 +1,6 @@
 name: Share a healthy simulated log
 description: Send logs from healthy SITL or real flights to grow the comparison baseline
+labels: ["sim-log"]
 body:
   - type: markdown
     attributes:

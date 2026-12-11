@@ -71,3 +71,16 @@ def test_summary_markdown_passes_sim_to_scan(monkeypatch):
     app_mod.summary_markdown(runs, [], [], sim=True)
     app_mod.summary_markdown(runs, [], [], sim=False)
     assert seen_sim == [True, False]
+
+
+def test_changing_upload_sim_discards_the_prepared_summary():
+    at = _run(None)
+    for sim in (True, False):
+        at.session_state["summary_sim"] = at.checkbox(key="upload-sim").value
+        at.session_state["summary_text"] = "previously prepared summary"
+        at.run()
+        assert at.session_state["summary_text"] == "previously prepared summary"
+
+        at.checkbox(key="upload-sim").set_value(sim).run()
+        assert not at.exception, [e.value for e in at.exception]
+        assert "summary_text" not in at.session_state

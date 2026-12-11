@@ -1,0 +1,35 @@
+name: Propose a feature
+description: Pitch a new feature or a better way to do something
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for pitching. Read the "Known gaps" section of the README first, and search open issues and Discussions so this does not duplicate an existing one.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or missing today? Describe the situation, not the fix.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What would you add or change? Name the command, file, or output if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data needed
+      description: Which logs, baselines, or test cases would this need? Say if you already have some. Do not attach logs you are not OK publishing.
+  - type: textarea
+    id: validation
+    attributes:
+      label: How to validate
+      description: How would we know it works? Name a test, a healthy-vs-faulty pair, or a metric.
+    validations:
+      required: true

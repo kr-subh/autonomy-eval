@@ -43,10 +43,19 @@ def upper_bound(flagged: int, n: int, alpha: float = ALPHA) -> float | None:
         return 1 - alpha ** (1 / n)
     if flagged == n:
         return 1.0
+    log_n_fact = math.lgamma(n + 1)
+    log_comb = [log_n_fact - math.lgamma(i + 1) - math.lgamma(n - i + 1) for i in range(flagged + 1)]
     lo, hi = 0.0, 1.0
     for _ in range(100):
         p = (lo + hi) / 2
-        cdf = sum(math.comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(flagged + 1))
+        if p == lo or p == hi:
+            break
+        log_p = math.log(p)
+        log_q = math.log1p(-p)
+        cdf = math.fsum(
+            math.exp(log_comb[i] + i * log_p + (n - i) * log_q)
+            for i in range(flagged + 1)
+        )
         lo, hi = (p, hi) if cdf > alpha else (lo, p)
     return (lo + hi) / 2
 
@@ -115,7 +124,7 @@ def run(directory: Path, random_baselines: int = 0, seed: int = 1) -> dict:
             ordered.append((p.name, None))
     head = ordered[:BASELINE_N]
     unreadable_head = [n for n, s in head if s is None]
-    result = {"directory": str(directory), "seed": seed, "baseline": [n for n, _ in head], "skipped": skipped, "modes": {}}
+    result = {"directory": str(directory), "baseline": [n for n, _ in head], "skipped": skipped, "modes": {}}
     if len(head) < BASELINE_N:
         result["error"] = f"only {len(head)} files, need {BASELINE_N} for the baseline"
         return result
@@ -130,6 +139,7 @@ def run(directory: Path, random_baselines: int = 0, seed: int = 1) -> dict:
         result["modes"][label] = evaluate(baseline, candidates, sim)
     if random_baselines:
         readable = [(n, s) for n, s in ordered if s is not None]
+        result["seed"] = seed
         result["random_baselines"] = {}
         for label, sim in (("sim=False", False), ("sim=True", True)):
             rates = random_baseline_rates(readable, random_baselines, seed, sim)

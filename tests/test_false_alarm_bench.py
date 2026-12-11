@@ -175,15 +175,33 @@ def test_summary_shows_incomparable_count(tmp_path, monkeypatch):
     assert "incomparable=1" in fab.summary_text(result)
 
 
+def test_bound_large_batches_no_overflow():
+    ub_1100 = fab.upper_bound(550, 1100)
+    assert ub_1100 is not None and 0.52 < ub_1100 < 0.53
+    ub_2000 = fab.upper_bound(1000, 2000)
+    assert ub_2000 is not None and 0.515 < ub_2000 < 0.525
+    assert ub_2000 < ub_1100
+
+
+def test_bound_extreme_alpha_endpoint():
+    assert fab.upper_bound(1, 2, alpha=1e-20) == 1.0
+
+
 def test_run_and_main_record_random_baseline_seed(tmp_path, monkeypatch, capsys):
     import json
 
     for i in range(8):
         (tmp_path / f"run{i:02d}.BIN").write_bytes(b"x")
     monkeypatch.setattr(fab, "summarize", lambda p: fs("r", armed=244.0 + JITTER[int(Path(p).stem[3:])]))
+
+    out_no_rb = tmp_path / "bench_no_rb.json"
+    assert fab.main([str(tmp_path), "--random-baselines", "0", "--seed", "42", "--out", str(out_no_rb)]) == 0
+    assert "seed" not in json.loads(out_no_rb.read_text())
+    capsys.readouterr()
+
     out = tmp_path / "bench.json"
     assert fab.main([str(tmp_path), "--random-baselines", "2", "--seed", "42", "--out", str(out)]) == 0
     saved = json.loads(out.read_text())
     assert saved["seed"] == 42
     stdout = capsys.readouterr().out
-    assert "seed=42" in stdout
+    assert any("random baselines:" in line and "seed=42" in line for line in stdout.splitlines())
